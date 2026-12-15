@@ -1,0 +1,4 @@
+# -*- coding: utf-8 -*-
+"""P0 接口自动化脚本依赖"""
+requests>=2.31
+pytest>=8.0
