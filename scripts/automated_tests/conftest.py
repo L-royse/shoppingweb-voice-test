@@ -26,6 +26,15 @@ TEST_USERNAME = os.getenv("SYDNEY_QA_USERNAME", "badcodeuser")
 TEST_PASSWORD = os.getenv("SYDNEY_QA_PASSWORD", "NotARealPw12345")
 
 
+def skip_if_rate_limited(resp, action):
+    """语音站 /api/auth/* 有 IP 级限流：上一次运行触发的 429 会污染后续用例。
+
+    429 属于环境状态而非被测逻辑的结论，跳过并提示等待限流窗口，避免误判为缺陷。
+    """
+    if resp.status_code == 429:
+        pytest.skip(f"{action} 被站点限流（HTTP 429），本轮无法验证，等待限流窗口后重跑")
+
+
 def _new_session():
     s = requests.Session()
     s.headers["User-Agent"] = UA

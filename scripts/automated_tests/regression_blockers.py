@@ -14,7 +14,7 @@
 """
 import pytest
 
-from conftest import SHOP, VOICE, TIMEOUT, TEST_USERNAME, TEST_PASSWORD
+from conftest import SHOP, VOICE, TIMEOUT, TEST_USERNAME, TEST_PASSWORD, skip_if_rate_limited
 
 
 def test_shop_d002_soft404(shop):
@@ -40,6 +40,7 @@ def test_voice_d001_register_backend(voice):
     r = voice.post(VOICE + "api/auth/register",
                    json={"username": TEST_USERNAME, "password": TEST_PASSWORD,
                          "inviteCode": "INVALID-CODE-123"}, timeout=TIMEOUT)
+    skip_if_rate_limited(r, "注册接口")
     assert r.status_code == 403
     assert "邀请码" in r.json().get("error", "")
 

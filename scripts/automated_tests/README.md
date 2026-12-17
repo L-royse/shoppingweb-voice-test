@@ -11,11 +11,15 @@
 
 运行方式：
     pip install -r requirements.txt
+    pytest                                     # 在仓库根目录一键运行全部用例（根目录 pytest.ini 已配置）
     pytest api_smoke_shop.py -v --tb=short
     pytest api_smoke_voice.py -v --tb=short
     pytest regression_blockers.py -v --tb=short
     python lighthouse_ci.py --url https://voice.liu-royse.site/
     ./k6_load.sh
+
+限流说明：语音站 /api/auth/* 有 IP 级限流，重复运行遇到 429 时相关用例会
+skip 并提示等待限流窗口，而不是误判为失败。
 
 凭据配置：
     仓库内不含任何真实密码，测试账号统一从环境变量读取（见 conftest.py）：

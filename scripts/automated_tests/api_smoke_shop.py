@@ -58,10 +58,13 @@ class TestSecurityHeaders:
 
 
 class TestExposure:
-    def test_admin_not_public(self, shop):
-        # 回归 SHOP-D-007
+    def test_admin_requires_login(self, shop):
+        # 回归 SHOP-D-007：/admin/ 可达但只能是登录页，不得泄露后台数据
+        # 站点所有者决定保留 /admin/ 入口，故断言「登录页 + 无后台内容」而非 403/404
         r = shop.get(SHOP + "admin/", timeout=TIMEOUT)
-        assert r.status_code in (403, 404)
+        assert r.status_code == 200
+        assert 'name="username"' in r.text and 'name="password"' in r.text
+        assert "user_token" not in r.text
 
     def test_error_log_not_public(self, shop):
         # 回归 SHOP-D-009

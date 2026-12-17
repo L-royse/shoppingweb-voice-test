@@ -10,7 +10,7 @@
 """
 import pytest
 
-from conftest import VOICE, TIMEOUT, TEST_USERNAME, TEST_PASSWORD
+from conftest import VOICE, TIMEOUT, TEST_USERNAME, TEST_PASSWORD, skip_if_rate_limited
 
 
 class TestStaticPaths:
@@ -51,6 +51,7 @@ class TestAuthEndpoints:
                              "password": TEST_PASSWORD,
                              "inviteCode": "INVALID-CODE-123"},
                        timeout=TIMEOUT)
+        skip_if_rate_limited(r, "注册接口")
         assert r.status_code == 403
         assert "邀请码" in r.json().get("error", "")
 
@@ -61,6 +62,7 @@ class TestAuthEndpoints:
                           json={"username": "x", "password": TEST_PASSWORD,
                                 "inviteCode": "X"},
                           timeout=TIMEOUT)
+        skip_if_rate_limited(r, "注册接口")
         assert r.status_code == 403
         assert "来源" in r.json().get("error", "")
 
@@ -81,6 +83,7 @@ class TestAuthEndpoints:
                        data="{bad json!!}",
                        headers={"Content-Type": "application/json"},
                        timeout=TIMEOUT)
+        skip_if_rate_limited(r, "登录接口")
         assert r.status_code == 400
         assert "Expected property name" not in r.text
 
